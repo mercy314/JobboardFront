@@ -1,237 +1,223 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { FiMapPin, FiMail, FiPhone, FiPlus, FiX } from 'react-icons/fi';
+import InputField from '../components/InputField';
+
+const JOB_TYPES = ['Full-Time', 'Part-Time', 'Remote', 'Internship'];
+const SALARIES = [
+  'Under $50K', '$50K - $60K', '$60K - $70K', '$70K - $80K',
+  '$80K - $90K', '$90K - $100K', '$100K - $125K', '$125K - $150K',
+  '$150K - $175K', '$175K - $200K', 'Over $200K',
+];
+const EXPERIENCE_LEVELS = ['No experience', 'Entry level', '1 – 2 years', '3 – 5 years', '5+ years'];
+
+const cls = {
+  select: 'border rounded w-full py-2 px-3 text-gray-700 focus:outline-none focus:border-purple-400',
+  label: 'block text-gray-700 font-bold mb-2',
+  textarea: 'border rounded w-full py-2 px-3 text-gray-700 focus:outline-none focus:border-purple-400',
+  section: 'text-2xl font-semibold mb-5 mt-8 text-gray-800 border-b pb-2',
+};
+
+const INITIAL = {
+  title: '', type: 'Full-Time', location: '', description: '',
+  salary: 'Under $50K', experienceLevel: 'Entry level',
+  companyName: '', companyDescription: '', contactEmail: '', contactPhone: '',
+  skills: [], responsibilities: [], qualifications: [], perks: [],
+};
+
+const BulletBuilder = ({ label, placeholder, items, onChange }) => {
+  const [input, setInput] = useState('');
+  const add = () => {
+    const trimmed = input.trim();
+    if (!trimmed) return;
+    onChange([...items, trimmed]);
+    setInput('');
+  };
+  const remove = (i) => onChange(items.filter((_, idx) => idx !== i));
+
+  return (
+    <div className='mb-4'>
+      <label className='block text-gray-700 font-bold mb-2'>{label}</label>
+      <div className='flex gap-2 mb-2'>
+        <input type='text' value={input} onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), add())}
+          placeholder={placeholder}
+          className='border rounded flex-1 py-2 px-3 text-gray-700 focus:outline-none focus:border-purple-400 text-sm' />
+        <button type='button' onClick={add}
+          className='bg-purple-500 hover:bg-purple-600 text-white px-3 py-2 rounded flex items-center gap-1 text-sm'>
+          <FiPlus size={14} /> Add
+        </button>
+      </div>
+      {items.length > 0 && (
+        <ul className='flex flex-col gap-1.5'>
+          {items.map((item, i) => (
+            <li key={i} className='flex items-start justify-between bg-purple-50 rounded px-3 py-2 text-sm text-gray-700'>
+              <span>• {item}</span>
+              <button type='button' onClick={() => remove(i)} className='text-gray-400 hover:text-red-400 ml-2 shrink-0'>
+                <FiX size={14} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
 
 const AddJobPage = ({ addJobSubmit }) => {
-  const [title, setTitle] = useState('');
-  const [type, setType] = useState('Full-Time');
-  const [location, setLocation] = useState('');
-  const [description, setDescription] = useState('');
-  const [salary, setSalary] = useState('Under $50K');
-  const [companyName, setCompanyName] = useState('');
-  const [companyDescription, setCompanyDescription] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
-  const [contactPhone, setContactPhone] = useState('');
-
+  const [form, setForm] = useState(INITIAL);
+  const [skillInput, setSkillInput] = useState('');
   const navigate = useNavigate();
+
+  const update = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
+  const updateList = (field) => (val) => setForm((f) => ({ ...f, [field]: val }));
+
+  const addSkill = () => {
+    const trimmed = skillInput.trim();
+    if (!trimmed || form.skills.includes(trimmed)) return;
+    setForm((f) => ({ ...f, skills: [...f.skills, trimmed] }));
+    setSkillInput('');
+  };
 
   const submitForm = (e) => {
     e.preventDefault();
-
-    const newJob = {
-      title,
-      type,
-      location,
-      description,
-      salary,
-      company: {
-        name: companyName,
-        description: companyDescription,
-        contactEmail,
-        contactPhone,
+    addJobSubmit({
+      title: form.title, type: form.type, location: form.location,
+      description: form.description, salary: form.salary,
+      requirements: {
+        experienceLevel: form.experienceLevel,
+        skills: form.skills,
+        responsibilities: form.responsibilities,
+        qualifications: form.qualifications,
+        perks: form.perks,
       },
-    };
-
-    addJobSubmit(newJob);
-
-    toast.success('Job Added Successfully');
-
-    return navigate('/jobs');
+      company: {
+        name: form.companyName, description: form.companyDescription,
+        contactEmail: form.contactEmail, contactPhone: form.contactPhone,
+      },
+    });
+    toast.success('Job added successfully');
+    navigate('/jobs');
   };
 
   return (
-    <section className='bg-indigo-50'>
+    <section className='bg-purple-2000'>
       <div className='container m-auto max-w-2xl py-24'>
         <div className='bg-white px-6 py-8 mb-4 shadow-md rounded-md border m-4 md:m-0'>
           <form onSubmit={submitForm}>
-            <h2 className='text-3xl text-center font-semibold mb-6'>Add Job</h2>
+            <h2 className='text-3xl text-center font-semibold mb-6'>Post a Job</h2>
 
             <div className='mb-4'>
-              <label
-                htmlFor='type'
-                className='block text-gray-700 font-bold mb-2'
-              >
-                Job Type
-              </label>
-              <select
-                id='type'
-                name='type'
-                className='border rounded w-full py-2 px-3'
-                required
-                value={type}
-                onChange={(e) => setType(e.target.value)}
-              >
-                <option value='Full-Time'>Full-Time</option>
-                <option value='Part-Time'>Part-Time</option>
-                <option value='Remote'>Remote</option>
-                <option value='Internship'>Internship</option>
+              <label className={cls.label}>Job type</label>
+              <select value={form.type} onChange={update('type')} className={cls.select} required>
+                {JOB_TYPES.map((t) => <option key={t}>{t}</option>)}
               </select>
             </div>
 
             <div className='mb-4'>
-              <label className='block text-gray-700 font-bold mb-2'>
-                Job Listing Name
-              </label>
-              <input
-                type='text'
-                id='title'
-                name='title'
-                className='border rounded w-full py-2 px-3 mb-2'
-                placeholder='eg. Beautiful Apartment In Miami'
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </div>
-            <div className='mb-4'>
-              <label
-                htmlFor='description'
-                className='block text-gray-700 font-bold mb-2'
-              >
-                Description
-              </label>
-              <textarea
-                id='description'
-                name='description'
-                className='border rounded w-full py-2 px-3'
-                rows='4'
-                placeholder='Add any job duties, expectations, requirements, etc'
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              ></textarea>
+              <label className={cls.label}>Job title</label>
+              <InputField type='text' placeholder='e.g. Senior React Developer'
+                value={form.title} onChange={update('title')} />
             </div>
 
             <div className='mb-4'>
-              <label
-                htmlFor='type'
-                className='block text-gray-700 font-bold mb-2'
-              >
-                Salary
-              </label>
-              <select
-                id='salary'
-                name='salary'
-                className='border rounded w-full py-2 px-3'
-                required
-                value={salary}
-                onChange={(e) => setSalary(e.target.value)}
-              >
-                <option value='Under $50K'>Under $50K</option>
-                <option value='$50K - 60K'>$50K - $60K</option>
-                <option value='$60K - 70K'>$60K - $70K</option>
-                <option value='$70K - 80K'>$70K - $80K</option>
-                <option value='$80K - 90K'>$80K - $90K</option>
-                <option value='$90K - 100K'>$90K - $100K</option>
-                <option value='$100K - 125K'>$100K - $125K</option>
-                <option value='$125K - 150K'>$125K - $150K</option>
-                <option value='$150K - 175K'>$150K - $175K</option>
-                <option value='$175K - 200K'>$175K - $200K</option>
-                <option value='Over $200K'>Over $200K</option>
+              <label className={cls.label}>Description</label>
+              <textarea rows='4' placeholder='Give candidates a clear picture of the role…'
+                value={form.description} onChange={update('description')} className={cls.textarea} />
+            </div>
+
+            <div className='mb-4'>
+              <label className={cls.label}>Salary</label>
+              <select value={form.salary} onChange={update('salary')} className={cls.select} required>
+                {SALARIES.map((s) => <option key={s}>{s}</option>)}
               </select>
             </div>
 
             <div className='mb-4'>
-              <label className='block text-gray-700 font-bold mb-2'>
-                Location
-              </label>
-              <input
-                type='text'
-                id='location'
-                name='location'
-                className='border rounded w-full py-2 px-3 mb-2'
-                placeholder='Company Location'
-                required
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-              />
+              <label className={cls.label}>Location</label>
+              <InputField icon={FiMapPin} type='text' placeholder='e.g. Lagos, Nigeria'
+                value={form.location} onChange={update('location')} />
             </div>
 
-            <h3 className='text-2xl mb-5'>Company Info</h3>
+            <h3 className={cls.section}>Requirements</h3>
 
             <div className='mb-4'>
-              <label
-                htmlFor='company'
-                className='block text-gray-700 font-bold mb-2'
-              >
-                Company Name
-              </label>
-              <input
-                type='text'
-                id='company'
-                name='company'
-                className='border rounded w-full py-2 px-3'
-                placeholder='Company Name'
-                value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
-              />
+              <label className={cls.label}>Experience level</label>
+              <select value={form.experienceLevel} onChange={update('experienceLevel')} className={cls.select}>
+                {EXPERIENCE_LEVELS.map((l) => <option key={l}>{l}</option>)}
+              </select>
             </div>
 
             <div className='mb-4'>
-              <label
-                htmlFor='company_description'
-                className='block text-gray-700 font-bold mb-2'
-              >
-                Company Description
-              </label>
-              <textarea
-                id='company_description'
-                name='company_description'
-                className='border rounded w-full py-2 px-3'
-                rows='4'
-                placeholder='What does your company do?'
-                value={companyDescription}
-                onChange={(e) => setCompanyDescription(e.target.value)}
-              ></textarea>
+              <label className={cls.label}>Required skills</label>
+              <div className='flex gap-2 mb-2'>
+                <input type='text' value={skillInput} onChange={(e) => setSkillInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addSkill())}
+                  placeholder='e.g. React, Node.js, Figma…'
+                  className='border rounded flex-1 py-2 px-3 text-sm text-gray-700 focus:outline-none focus:border-purple-400' />
+                <button type='button' onClick={addSkill}
+                  className='bg-purple-500 hover:bg-purple-600 text-white px-3 py-2 rounded flex items-center gap-1 text-sm'>
+                  <FiPlus size={14} /> Add
+                </button>
+              </div>
+              {form.skills.length > 0 && (
+                <div className='flex flex-wrap gap-2'>
+                  {form.skills.map((skill) => (
+                    <span key={skill} className='flex items-center gap-1 bg-purple-100 text-purple-700 text-xs font-medium px-3 py-1 rounded-full'>
+                      {skill}
+                      <button type='button' onClick={() => setForm((f) => ({ ...f, skills: f.skills.filter((s) => s !== skill) }))}
+                        className='hover:text-red-400'><FiX size={12} /></button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <BulletBuilder label='Responsibilities' placeholder='e.g. Build and maintain React components'
+              items={form.responsibilities} onChange={updateList('responsibilities')} />
+
+            <BulletBuilder label='Qualifications' placeholder="e.g. Bachelor's degree in Computer Science"
+              items={form.qualifications} onChange={updateList('qualifications')} />
+
+            <BulletBuilder label='Perks & benefits' placeholder='e.g. Health insurance, Remote-friendly'
+              items={form.perks} onChange={updateList('perks')} />
+
+            <h3 className={cls.section}>Company info</h3>
+
+            <div className='mb-4'>
+              <label className={cls.label}>Company name</label>
+              <InputField type='text' placeholder='Company name'
+                value={form.companyName} onChange={update('companyName')} />
             </div>
 
             <div className='mb-4'>
-              <label
-                htmlFor='contact_email'
-                className='block text-gray-700 font-bold mb-2'
-              >
-                Contact Email
-              </label>
-              <input
-                type='email'
-                id='contact_email'
-                name='contact_email'
-                className='border rounded w-full py-2 px-3'
-                placeholder='Email address for applicants'
-                required
-                value={contactEmail}
-                onChange={(e) => setContactEmail(e.target.value)}
-              />
-            </div>
-            <div className='mb-4'>
-              <label
-                htmlFor='contact_phone'
-                className='block text-gray-700 font-bold mb-2'
-              >
-                Contact Phone
-              </label>
-              <input
-                type='tel'
-                id='contact_phone'
-                name='contact_phone'
-                className='border rounded w-full py-2 px-3'
-                placeholder='Optional phone for applicants'
-                value={contactPhone}
-                onChange={(e) => setContactPhone(e.target.value)}
-              />
+              <label className={cls.label}>Company description</label>
+              <textarea rows='3' placeholder='What does your company do?'
+                value={form.companyDescription} onChange={update('companyDescription')} className={cls.textarea} />
             </div>
 
-            <div>
-              <button
-                className='bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded-full w-full focus:outline-none focus:shadow-outline'
-                type='submit'
-              >
-                Add Job
-              </button>
+            <div className='mb-4'>
+              <label className={cls.label}>Contact email</label>
+              <InputField icon={FiMail} type='email' placeholder='Email address for applicants'
+                value={form.contactEmail} onChange={update('contactEmail')} />
             </div>
+
+            <div className='mb-4'>
+              <label className={cls.label}>Contact phone</label>
+              <InputField icon={FiPhone} type='tel' placeholder='Optional phone for applicants'
+                value={form.contactPhone} onChange={update('contactPhone')} />
+            </div>
+
+            <button type='submit'
+              className='bg-purple-500 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded-full w-full focus:outline-none focus:shadow-outline mt-2'>
+              Post job
+            </button>
           </form>
         </div>
       </div>
     </section>
   );
 };
+
 export default AddJobPage;

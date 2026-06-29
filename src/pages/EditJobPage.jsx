@@ -9,17 +9,18 @@ const EditJobPage = ({ updateJobSubmit }) => {
   const [location, setLocation] = useState(job.location);
   const [description, setDescription] = useState(job.description);
   const [salary, setSalary] = useState(job.salary);
-  const [companyName, setCompanyName] = useState(job.company.name);
-  const [companyDescription, setCompanyDescription] = useState(
-    job.company.description
-  );
-  const [contactEmail, setContactEmail] = useState(job.company.contactEmail);
-  const [contactPhone, setContactPhone] = useState(job.company.contactPhone);
+  const [companyName, setCompanyName] = useState(job.employer.companyName);
+ const [companyDescription, setCompanyDescription] = useState(job.employer.description);
+const [contactEmail, setContactEmail] = useState(job.employer.contactEmail);
+const [contactPhone, setContactPhone] = useState(job.employer.contactPhone);
+
 
   const navigate = useNavigate();
   const { id } = useParams();
 
-  const submitForm = (e) => {
+
+
+   const submitForm = (e) => {
     e.preventDefault();
 
     const updatedJob = {
@@ -29,13 +30,15 @@ const EditJobPage = ({ updateJobSubmit }) => {
       location,
       description,
       salary,
-      company: {
-        name: companyName,
+      // ✅ backend now expects employer object directly
+      employer: {
+        companyName,
         description: companyDescription,
         contactEmail,
         contactPhone,
       },
     };
+  
 
     updateJobSubmit(updatedJob);
 

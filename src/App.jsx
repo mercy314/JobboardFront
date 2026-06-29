@@ -11,61 +11,68 @@ import NotFoundPage from './pages/NotFoundPage';
 import JobPage, { jobLoader } from './pages/JobPage';
 import AddJobPage from './pages/AddJobPage';
 import EditJobPage from './pages/EditJobPage';
+import AuthPage from './pages/AuthPage';
+import OnboardingPage from './pages/OnboardingPage';
+import JobApplyPage, { jobApplyLoader } from './pages/JobApplyPage';
+import EmployerDashboard from './pages/EmployerDashboard';
+import ProfilePage from './pages/ProfilePage';
+import MyApplicationsPage from './pages/MyApplicationsPage';
+import ApplicantsPage from './pages/ApplicantPage';
 
 const App = () => {
-  // Add New Job
   const addJob = async (newJob) => {
-    const res = await fetch('/api/jobs', {
+    const token = localStorage.getItem('token');
+    await fetch(`${import.meta.env.VITE_API_BASE}/api/jobs`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(newJob),
     });
-    return;
   };
 
-  // Delete Job
   const deleteJob = async (id) => {
-    const res = await fetch(`/api/jobs/${id}`, {
+    const token = localStorage.getItem('token');
+    await fetch(`${import.meta.env.VITE_API_BASE}/api/jobs/${id}`, {
       method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
     });
-    return;
   };
 
-  // Update Job
   const updateJob = async (job) => {
-    const res = await fetch(`/api/jobs/${job.id}`, {
+    const token = localStorage.getItem('token');
+    await fetch(`${import.meta.env.VITE_API_BASE}/api/jobs/${job.id}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(job),
     });
-    return;
   };
 
   const router = createBrowserRouter(
     createRoutesFromElements(
       <Route path='/' element={<MainLayout />}>
         <Route index element={<HomePage />} />
-        <Route path='/jobs' element={<JobsPage />} />
-        <Route path='/add-job' element={<AddJobPage addJobSubmit={addJob} />} />
-        <Route
-          path='/edit-job/:id'
-          element={<EditJobPage updateJobSubmit={updateJob} />}
-          loader={jobLoader}
-        />
-        <Route
-          path='/jobs/:id'
-          element={<JobPage deleteJob={deleteJob} />}
-          loader={jobLoader}
-        />
+        <Route path='auth' element={<AuthPage />} />
+        <Route path='onboarding' element={<OnboardingPage />} />
+        <Route path='jobs' element={<JobsPage />} />
+        <Route path='jobs/:id' element={<JobPage deleteJob={deleteJob} />} loader={jobLoader} />
+        <Route path='jobs/:id/apply' element={<JobApplyPage />} loader={jobApplyLoader} />
+        <Route path='add-job' element={<AddJobPage addJobSubmit={addJob} />} />
+        <Route path='edit-job/:id' element={<EditJobPage updateJobSubmit={updateJob} />} loader={jobLoader} />
+        <Route path='dashboard' element={<EmployerDashboard deleteJob={deleteJob} />} />
+        <Route path='profile' element={<ProfilePage />} />
+        <Route path='my-applications' element={<MyApplicationsPage />} />
         <Route path='*' element={<NotFoundPage />} />
+        <Route path ='applicants' element={<ApplicantsPage />} />
       </Route>
     )
   );
 
   return <RouterProvider router={router} />;
 };
+
 export default App;
